@@ -1,0 +1,34 @@
+﻿@startuml
+title Разбор учебного примера Structural/Adapter
+skinparam classAttributeIconSize 0
+hide empty members
+
+class AdapterRunner
+class LogSaverClient {
+  + Save(entry : LogEntry) : void
+}
+interface ILogSaver {
+  + Save(logEntry : LogEntry) : void
+}
+class ElkLogSaverAdapter
+class SqlServerLogSaverAdapter
+class ElasticSearchLogSaver {
+  + Save(logEntry : ElkLogEntry) : void
+}
+class SqlServerLogSaver {
+  + Save(dateTime : DateTime, severity : string, message : string) : void
+}
+class "Strategy.LogEntry" as LogEntry
+class ElkLogEntry
+
+AdapterRunner ..> LogSaverClient : создаёт
+AdapterRunner ..> ElkLogSaverAdapter : подключает в демо
+LogSaverClient --> ILogSaver : _logSaver
+ILogSaver ..> LogEntry
+ElkLogSaverAdapter ..|> ILogSaver
+SqlServerLogSaverAdapter ..|> ILogSaver
+ElkLogSaverAdapter --> ElasticSearchLogSaver
+SqlServerLogSaverAdapter --> SqlServerLogSaver
+ElkLogSaverAdapter ..> ElkLogEntry : преобразует
+ElasticSearchLogSaver ..> ElkLogEntry
+@enduml

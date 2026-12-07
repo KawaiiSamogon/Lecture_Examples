@@ -1,0 +1,60 @@
+﻿demo1|LOGIN|account
+demo2|UPDATE|profile
+demo3|DELETE|record
+demo4|LOGIN|account
+demo5@example.org|LOGIN|account|Контакт: +7 (912) 345-67-89
+demo6|DEBUG|trace
+malformed-7
+demo8|UPDATE|profile
+demo9|DELETE|record
+demo10@example.org|LOGIN|account|Контакт: +7 (912) 345-67-89
+demo11|UPDATE|profile
+demo12|DEBUG|trace
+demo13|LOGIN|account
+demo|LOGIN
+demo15@example.org|LOGIN|account|Контакт: +7 (912) 345-67-89
+demo16|LOGIN|account
+demo17|UPDATE|profile
+demo18|DEBUG|trace
+demo19|LOGIN|account
+demo20@example.org|LOGIN|account|Контакт: +7 (912) 345-67-89
+malformed-21
+demo22|LOGIN|account
+demo23|UPDATE|profile
+demo24|DEBUG|trace
+demo25@example.org|LOGIN|account|Контакт: +7 (912) 345-67-89
+demo26|UPDATE|profile
+demo27|DELETE|record
+demo|LOGIN
+demo29|UPDATE|profile
+demo30|DEBUG|trace
+demo31|LOGIN|account
+demo32|UPDATE|profile
+demo33|DELETE|record
+demo34|LOGIN|account
+malformed-35
+demo36|DEBUG|trace
+demo37|LOGIN|account
+demo38|UPDATE|profile
+demo39|DELETE|record
+demo40@example.org|LOGIN|account|Контакт: +7 (912) 345-67-89
+demo41|UPDATE|profile
+demo|LOGIN
+demo43|LOGIN|account
+demo44|UPDATE|profile
+demo45@example.org|LOGIN|account|Контакт: +7 (912) 345-67-89
+demo46|LOGIN|account
+demo47|UPDATE|profile
+demo48|DEBUG|trace
+malformed-49
+demo50@example.org|LOGIN|account|Контакт: +7 (912) 345-67-89
+demo51|DELETE|record
+demo52|LOGIN|account
+demo53|UPDATE|profile
+demo54|DEBUG|trace
+demo55@example.org|LOGIN|account|Контакт: +7 (912) 345-67-89
+demo|LOGIN
+demo57|DELETE|record
+demo58|LOGIN|account
+demo59|UPDATE|profile
+demo60|DEBUG|trace
