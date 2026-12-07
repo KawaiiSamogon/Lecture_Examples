@@ -1,11 +1,11 @@
-﻿using System.Reflection;
+using System.Reflection;
 using LogHub.Abstractions;
 
 namespace LogHub.Writers;
 
 public static class WriterCatalog
 {
-    public static ILogWriter Create(string name, Assembly assembly)
+    public static Type FindWriterType(string name, Assembly assembly)
     {
         var type = assembly.GetTypes().SingleOrDefault(candidate =>
             candidate.IsClass && !candidate.IsAbstract &&
@@ -16,6 +16,6 @@ public static class WriterCatalog
         if (type is null)
             throw new ArgumentException($"Неизвестный приёмник «{name}».");
 
-        return (ILogWriter)Activator.CreateInstance(type)!;
+        return type;
     }
 }

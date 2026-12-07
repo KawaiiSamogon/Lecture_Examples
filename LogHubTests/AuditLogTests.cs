@@ -1,8 +1,9 @@
-﻿using LogHub;
+using LogHub;
 using LogHub.Abstractions;
 using LogHub.Filters;
 using LogHub.Parsers;
 using LogHub.Writers;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace LogHubTests;
 
@@ -50,23 +51,27 @@ public class AuditLogTests
     [Theory]
     [InlineData("CONSOLE", typeof(ConsoleLogWriter))]
     [InlineData("sqlite", typeof(SqliteLogWriter))]
+    [InlineData("file", typeof(FileLogWriter))]
     public void CatalogResolvesConfiguredSink(string name, Type expected)
     {
-        Assert.IsType(expected, WriterCatalog.Create(name, typeof(WriterCatalog).Assembly));
+        Assert.Equal(expected, WriterCatalog.FindWriterType(name, typeof(WriterCatalog).Assembly));
     }
 
     [Fact]
     public void CatalogRejectsUnknownSink()
     {
-        Assert.Throws<ArgumentException>(() => WriterCatalog.Create(
+        Assert.Throws<ArgumentException>(() => WriterCatalog.FindWriterType(
             "missing", typeof(WriterCatalog).Assembly));
     }
 
     [Fact]
     public void AddedSinkReceivesOnlyAcceptedMaskedRecords()
     {
-        var writer = Assert.IsType<RecordingWriter>(
-            WriterCatalog.Create("recording", typeof(RecordingWriter).Assembly));
+        var type = WriterCatalog.FindWriterType("recording", typeof(RecordingWriter).Assembly);
+        using var provider = new ServiceCollection()
+            .AddSingleton(typeof(ILogWriter), type)
+            .BuildServiceProvider();
+        var writer = Assert.IsType<RecordingWriter>(provider.GetRequiredService<ILogWriter>());
         var input = new MemoryReader([
             "user@example.org|LOGIN|account",
             "broken",
