@@ -1,6 +1,7 @@
 ﻿using LogHub;
 using LogHub.Abstractions;
 using LogHub.Filters;
+using LogHub.Importing;
 using LogHub.Parsers;
 using LogHub.Writers;
 
@@ -74,10 +75,11 @@ public class AuditLogTests
             "demo|UPDATE|profile"
         ]);
         var processor = new LogProcessor(
-            input, new AuditLogParser(), new UserAndActionFormatter(), writer,
+            new InMemoryAuditLogImporter(input.ReadLines("in-memory"), new AuditLogParser()),
+            new UserAndActionFormatter(), writer,
             [new DebugLogFilter(), new PiiMaskingFilter()]);
 
-        Assert.Equal((2, 2), processor.Process("in-memory"));
+        Assert.Equal((2, 2), processor.Process(null!));
         Assert.Equal(new[] { "***@***.***:LOGIN", "demo:UPDATE" }, writer.Messages);
     }
 
