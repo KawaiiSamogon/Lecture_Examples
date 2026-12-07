@@ -1,0 +1,60 @@
+@startuml
+skinparam classAttributeIconSize 0
+
+interface ILogImporter {
+  +Import(source: string?): IReadOnlyList<LogEntry?>
+}
+
+abstract class LogImporterBase {
+  +Import(source: string?): IReadOnlyList<LogEntry?>
+  {abstract} #OpenSource(source: string): TextReader
+  {abstract} #ReadRecords(reader: TextReader): IEnumerable<string>
+  {abstract} #ParseRecord(record: string): LogEntry?
+  #Validate(entry: LogEntry): bool
+}
+
+class AuditFileLogImporter {
+  #Validate(entry: LogEntry): bool
+}
+class JsonLinesLogImporter
+class InMemoryAuditLogImporter
+interface ILogParser
+class AuditLogParser
+class LogProcessor {
+  -importer: ILogImporter
+  +Process(filePath: string): (Written, Skipped)
+}
+class DependencyGraph {
+  +DepthFirst(root): IEnumerable<DependencyNode>
+  +BreadthFirst(root): IEnumerable<DependencyNode>
+  +DepthFirstYield(root): IEnumerable<DependencyNode>
+  +BreadthFirstYield(root): IEnumerable<DependencyNode>
+  +FindCycle(): IReadOnlyList<DependencyNode>?
+}
+class DependencyNode {
+  +Name: string
+  +Dependencies: IReadOnlyList<DependencyNode>
+}
+class ManualTraversal
+class ManualTraversalEnumerator {
+  +Current: DependencyNode
+  +MoveNext(): bool
+  +Reset(): void
+  +Dispose(): void
+}
+
+LogImporterBase ..|> ILogImporter
+AuditFileLogImporter --|> LogImporterBase
+JsonLinesLogImporter --|> LogImporterBase
+InMemoryAuditLogImporter --|> LogImporterBase
+AuditFileLogImporter --> ILogParser
+AuditLogParser ..|> ILogParser
+LogProcessor --> ILogImporter : strategy
+DependencyGraph "1" o-- "*" DependencyNode : nodes
+DependencyNode "1" --> "*" DependencyNode : depends on
+ManualTraversal ..> ManualTraversalEnumerator : creates per enumeration
+DependencyGraph ..> ManualTraversal : manual DFS/BFS
+DependencyGraph ..> DependencyNode : yield DFS/BFS
+note "The dependency graph is a separate model used by the graph demo." as GraphNote
+GraphNote .. DependencyGraph
+@enduml

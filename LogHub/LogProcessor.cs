@@ -4,36 +4,30 @@ namespace LogHub;
 
 public class LogProcessor
 {
-    private readonly ILogReader _reader;
-    private readonly ILogParser _parser;
+    private readonly ILogImporter _importer;
     private readonly ILogFormatter _formatter;
     private readonly ILogWriter _writer;
     private readonly IEnumerable<ILogFilter> _filters;
 
     public LogProcessor(
-        ILogReader reader,
-        ILogParser parser,
+        ILogImporter importer,
         ILogFormatter formatter,
         ILogWriter writer,
         IEnumerable<ILogFilter> filters)
     {
-        _reader = reader;
-        _parser = parser;
+        _importer = importer;
         _formatter = formatter;
         _writer = writer;
         _filters = filters;
     }
 
-    public (int Written, int Skipped) Process(string filePath)
+    public (int Written, int Skipped) Process(string? source)
     {
-        var lines = _reader.ReadLines(filePath);
         int processed = 0;
         int skipped = 0;
 
-        foreach (var line in lines)
+        foreach (var entry in _importer.Import(source))
         {
-            // 1. Парсинг
-            var entry = _parser.Parse(line);
             if (entry == null)
             {
                 skipped++;
