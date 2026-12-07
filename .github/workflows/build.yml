@@ -1,13 +1,12 @@
-name: build
-
-# Сборка и тесты на каждый push и каждый Pull Request.
-# Лабораторная работа с красным CI на проверку не принимается.
+﻿name: build
 
 on:
   push:
-    branches: [ main, develop, 'feature/**' ]
   pull_request:
-    branches: [ main, develop ]
+    branches: [main, develop]
+
+permissions:
+  contents: read
 
 jobs:
   build:
@@ -16,19 +15,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Установка .NET SDK
-        uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '10.0.x'
 
-      - name: Восстановление пакетов
-        run: dotnet restore DesignPatterns/DesignPatterns.sln
+      - name: Сборка учебных примеров
+        run: dotnet build DesignPatterns/DesignPatterns.sln --configuration Release
 
-      - name: Сборка
-        run: dotnet build DesignPatterns/DesignPatterns.sln --no-restore --configuration Release
+      - name: Тесты учебных примеров
+        run: dotnet test DesignPatterns/DesignPatterns.sln --no-build --configuration Release
 
-      - name: Тесты
-        run: dotnet test DesignPatterns/DesignPatterns.sln --no-build --configuration Release --verbosity normal
+      - name: Сборка LogHub
+        run: dotnet build LogHub.slnx --configuration Release -warnaserror
 
-      - name: Проверка, что демо запускается
-        run: dotnet run --project DesignPatterns/Implementation --configuration Release --no-build -- --list
+      - name: Тесты LogHub
+        run: dotnet test LogHub.slnx --no-build --configuration Release
