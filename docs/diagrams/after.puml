@@ -1,0 +1,56 @@
+﻿@startuml
+title LogHub после рефакторинга
+skinparam classAttributeIconSize 0
+hide empty members
+
+class Program <<точка входа>>
+class LogProcessor {
+  + Process(filePath : string) : (int, int)
+}
+class LogEntry {
+  + User : string
+  + Action : string
+  + Object : string
+  + Details : string
+}
+interface ILogReader
+interface ILogParser
+interface ILogFilter
+interface ILogFormatter
+interface ILogWriter
+
+class SimpleLogReader
+class AuditLogParser
+class DebugLogFilter
+class PiiMaskingFilter
+class SimpleLogFormatter
+class ConsoleLogWriter
+class SqliteLogWriter
+class WriterCatalog {
+  {static} + Create(name : string, assembly : Assembly) : ILogWriter
+}
+class LogSinkAttribute <<attribute>>
+
+Program ..> LogProcessor : создаёт
+Program ..> WriterCatalog : выбирает приёмник
+LogProcessor --> ILogReader
+LogProcessor --> ILogParser
+LogProcessor --> "0..*" ILogFilter
+LogProcessor --> ILogFormatter
+LogProcessor --> ILogWriter
+
+SimpleLogReader ..|> ILogReader
+AuditLogParser ..|> ILogParser
+DebugLogFilter ..|> ILogFilter
+PiiMaskingFilter ..|> ILogFilter
+SimpleLogFormatter ..|> ILogFormatter
+ConsoleLogWriter ..|> ILogWriter
+SqliteLogWriter ..|> ILogWriter
+AuditLogParser ..> LogEntry : создаёт
+ILogFilter ..> LogEntry
+ILogFormatter ..> LogEntry
+WriterCatalog ..> ILogWriter
+WriterCatalog ..> LogSinkAttribute : читает имя
+ConsoleLogWriter ..> LogSinkAttribute
+SqliteLogWriter ..> LogSinkAttribute
+@enduml

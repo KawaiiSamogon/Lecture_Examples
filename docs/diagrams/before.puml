@@ -1,0 +1,48 @@
+﻿@startuml
+title Учебный LogProcessingModule до рефакторинга
+skinparam classAttributeIconSize 0
+hide empty members
+
+class LogProcessingModule {
+  - _config : Dictionary<string, string>
+  - _written : int
+  - _skipped : int
+  + Run(logPath : string) : void
+  - LoadConfig() : void
+  - OpenSinks() : void
+  - ParseLine(line : string) : LogRecord
+  - Format(record : LogRecord) : string
+  - Write(record : LogRecord) : void
+  - SeverityToInt(severity : string) : int
+}
+class LogRecord {
+  + Date : DateTime
+  + Severity : string
+  + Message : string
+}
+class FakeDbConnection {
+  + Open() : void
+  + Execute(sql, date, severity, text) : void
+  + Close() : void
+}
+interface ILogSink {
+  + Write(text : string) : void
+  + Flush() : void
+  + BeginTransaction() : void
+  + Commit() : void
+  + Rollback() : void
+  + Rotate() : void
+  + GetFileSize() : long
+  + SetConsoleColor(color : ConsoleColor) : void
+}
+class StreamWriter <<.NET>>
+class File <<.NET>>
+class Console <<.NET>>
+
+LogProcessingModule --> FakeDbConnection : _connection
+LogProcessingModule --> StreamWriter : _fileWriter
+LogProcessingModule ..> LogRecord : создаёт и обрабатывает
+LogProcessingModule ..> File : конфигурация и вход
+LogProcessingModule ..> Console : вывод и сводка
+note right of ILogSink : объявлен в том же файле
+@enduml
