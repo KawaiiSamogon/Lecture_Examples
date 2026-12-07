@@ -1,0 +1,63 @@
+@startuml
+skinparam classAttributeIconSize 0
+hide empty members
+
+package "Обработка" {
+  class LogProcessor
+  class LogFilterPipeline
+  interface ILogFilterHandler
+  abstract class LogFilterHandler
+  class MinimumLogLevelFilter
+  class MaximumAgeFilter
+  class DuplicateLogFilter
+  class LogPipelineConfiguration
+}
+
+package "Посетитель" {
+  abstract class LogEntry
+  class SimpleLogEntry
+  class ExceptionLogEntry
+  class MetricLogEntry
+  interface ILogEntryVisitor
+  class LogEntryFormattingVisitor
+  class LogEntryStatisticsVisitor
+  class SimpleLogFormatter
+}
+
+package "Наблюдатель" {
+  class LogPipelineEventPublisher
+  interface ILogPipelineObserver
+  class ProcessedRecordCounter
+  class CriticalLogAlertSubscriber
+  class ConsoleLogSubscriber
+  class LogPipelineEvent
+  interface ILogPipelineEventSource
+}
+
+LogProcessor --> LogFilterPipeline : фильтрует
+LogProcessor --> SimpleLogFormatter : форматирует
+LogProcessor --> LogPipelineEventPublisher : публикует
+LogProcessor --> LogEntryStatisticsVisitor : считает типы
+LogPipelineConfiguration ..> LogFilterPipeline : создаёт в порядке JSON
+LogFilterPipeline o--> ILogFilterHandler : первое звено
+ILogFilterHandler <|.. LogFilterHandler
+LogFilterHandler <|-- MinimumLogLevelFilter
+LogFilterHandler <|-- MaximumAgeFilter
+LogFilterHandler <|-- DuplicateLogFilter
+LogFilterHandler --> ILogFilterHandler : next
+
+LogEntry <|-- SimpleLogEntry
+LogEntry <|-- ExceptionLogEntry
+LogEntry <|-- MetricLogEntry
+LogEntry ..> ILogEntryVisitor : Accept(visitor)
+ILogEntryVisitor <|.. LogEntryFormattingVisitor
+ILogEntryVisitor <|.. LogEntryStatisticsVisitor
+SimpleLogFormatter --> LogEntryFormattingVisitor
+
+ILogPipelineObserver <|.. ProcessedRecordCounter
+ILogPipelineObserver <|.. CriticalLogAlertSubscriber
+ILogPipelineObserver <|.. ConsoleLogSubscriber
+LogPipelineEventPublisher o--> ILogPipelineObserver : подписки
+LogPipelineEventPublisher ..|> ILogPipelineEventSource : pull
+LogPipelineEventPublisher --> LogPipelineEvent : текущее событие
+@enduml

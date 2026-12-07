@@ -13,7 +13,7 @@ public class AuditLogParser : ILogParser
         if (fields.Length is < 3 or > 4 || fields.Take(3).Any(string.IsNullOrWhiteSpace))
             return null;
 
-        return new LogEntry
+        return new SimpleLogEntry
         {
             User = fields[0],
             Action = fields[1],

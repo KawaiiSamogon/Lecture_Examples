@@ -1,0 +1,12 @@
+{
+  "filterOrder": [
+    "pii-mask",
+    "debug",
+    "importance",
+    "age",
+    "deduplication"
+  ],
+  "minimumLevel": "Information",
+  "maximumAgeDays": 3650,
+  "notificationMode": "Push"
+}
