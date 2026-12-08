@@ -13,7 +13,7 @@ public class AuditLogTests
     [InlineData("user|LOGIN|account|details", "details")]
     public void ParserReadsAuditFields(string line, string details)
     {
-        var entry = Assert.IsType<LogEntry>(new AuditLogParser().Parse(line));
+        var entry = Assert.IsType<SimpleLogEntry>(new AuditLogParser().Parse(line));
         Assert.Equal(("user", "LOGIN", "account", details),
             (entry.User, entry.Action, entry.Object, entry.Details));
     }
@@ -32,7 +32,7 @@ public class AuditLogTests
     [Fact]
     public void PiiFilterMasksAuditFieldsAndPreservesOrdinaryText()
     {
-        var entry = new LogEntry
+        var entry = new SimpleLogEntry
         {
             User = "user+demo@example.org",
             Action = "LOGIN",

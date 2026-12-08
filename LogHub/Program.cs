@@ -1,6 +1,8 @@
-﻿using LogHub;
-using LogHub.Filters;
+using LogHub;
+using LogHub.Abstractions;
+using LogHub.Configuration;
 using LogHub.Formatters;
+using LogHub.Observers;
 using LogHub.Parsers;
 using LogHub.Readers;
 using LogHub.Writers;
@@ -18,9 +20,16 @@ var sink = args.Length > 1 ? args[1] : "console";
 try
 {
     var writer = WriterCatalog.Create(sink, typeof(WriterCatalog).Assembly);
+    var configuration = LogPipelineConfiguration.Load("loghub.pipeline.json");
+    var events = LogPipelineEventPublisher.CreateDefault(writer, configuration.NotificationMode);
     var processor = new LogProcessor(
-        new SimpleLogReader(), new AuditLogParser(), new SimpleLogFormatter(),
-        writer, [new DebugLogFilter(), new PiiMaskingFilter()]);
+        new SimpleLogReader(),
+        new AuditLogParser(),
+        new SimpleLogFormatter(),
+        writer,
+        configuration.CreateFilterPipeline(),
+        events);
+
     var (written, skipped) = processor.Process(input);
     Console.WriteLine($"Записано: {written}, пропущено: {skipped}");
     return 0;
